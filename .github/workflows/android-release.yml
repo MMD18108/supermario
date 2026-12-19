@@ -29,21 +29,25 @@ jobs:
       - name: Upload 7-day artifact
         uses: actions/upload-artifact@v4
         with:
-          name: supermario-android-v1.0.0
+          name: supermario-android-v1.1.0
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 7
       - name: Publish versioned release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: Super Mario Coin Catch v1.0.0
+          tag_name: v1.1.0
+          name: Super Mario Coin Catch v1.1.0
           body: |
-            First Android release.
+            Gameplay update v1.1.0.
             - Touch-controlled left/right movement
             - Random falling coins and score counter
             - Level and falling-speed increase every 10 coins
             - Exit button
+            - Jump and fast-move controls
+            - Virtual joystick
+            - Four themed worlds, changing every 10 levels
+            - Coin collection sound
           files: app/build/outputs/apk/release/app-release.apk
           fail_on_unmatched_files: true
           make_latest: true
