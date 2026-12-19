@@ -1,0 +1,46 @@
+name: Android APK build and release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build release APK
+        run: gradle --no-daemon :app:assembleRelease
+      - name: Upload 7-day artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: supermario-android-v1.0.0
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Publish versioned release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Super Mario Coin Catch v1.0.0
+          body: |
+            First Android release.
+            - Touch-controlled left/right movement
+            - Random falling coins and score counter
+            - Level and falling-speed increase every 10 coins
+            - Exit button
+          files: app/build/outputs/apk/release/app-release.apk
+          fail_on_unmatched_files: true
+          make_latest: true
