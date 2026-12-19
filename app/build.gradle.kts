@@ -3,10 +3,10 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 android {
-    namespace = "com.i1pex.supermario"
+    namespace = "com.mmd.chickenattack"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.i1pex.supermario"
+        applicationId = "com.mmd.chickenattack"
         minSdk = 23
         targetSdk = 35
         versionCode = 1
