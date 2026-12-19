@@ -1,8 +1,8 @@
-name: Android APK build and release
+name: MMD Chicken Attack Android APK
 
 on:
   push:
-    branches: [main]
+    branches: [mmd-chicken-attack]
   workflow_dispatch:
 
 permissions:
@@ -26,28 +26,25 @@ jobs:
           gradle-version: '8.9'
       - name: Build release APK
         run: gradle --no-daemon :app:assembleRelease
-      - name: Upload 7-day artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: supermario-android-v1.1.0
+          name: mmd-chicken-attack-apk
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 7
-      - name: Publish versioned release
+      - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.0
-          name: Super Mario Coin Catch v1.1.0
+          tag_name: mmd-chicken-attack-v1.0.0
+          name: MMD CHICKEN ATTACK v1.0.0
           body: |
-            Gameplay update v1.1.0.
-            - Touch-controlled left/right movement
-            - Random falling coins and score counter
-            - Level and falling-speed increase every 10 coins
-            - Exit button
-            - Jump and fast-move controls
-            - Virtual joystick
-            - Four themed worlds, changing every 10 levels
-            - Coin collection sound
+            First playable Android release.
+            - Landscape arcade airplane shooter
+            - Chicken enemy waves and falling eggs
+            - Automatic shooting and touch movement
+            - Score, lives, levels and game-over screen
+            - Retro space background and arcade sound effects
           files: app/build/outputs/apk/release/app-release.apk
           fail_on_unmatched_files: true
-          make_latest: true
+          make_latest: false
