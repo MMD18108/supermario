@@ -19,7 +19,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
         requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        setContentView(ChickenAttackView())
+        setContentView(ChickenAttackView(this))
     }
 }
 
@@ -28,7 +28,7 @@ private data class Chicken(var x:Float,var y:Float,var vx:Float,var hp:Int=1,var
 private data class Egg(var x:Float,var y:Float,var vy:Float)
 private data class Boom(var x:Float,var y:Float,var age:Float=0f)
 
-private class ChickenAttackView : View(null) {
+private class ChickenAttackView(context: Activity) : View(context) {
     private val p=Paint(Paint.ANTI_ALIAS_FLAG)
     private val rng=Random(System.currentTimeMillis())
     private val shots= mutableListOf<Shot>()
