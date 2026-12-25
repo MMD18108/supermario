@@ -12,3 +12,12 @@ GitHub Actions builds a release APK using Java 17 and Android Gradle Plugin 8.7.
 APK: `app/build/outputs/apk/release/app-release.apk`
 
 The workflow uploads a 7-day Actions artifact and publishes version `v1.0.0` to GitHub Releases.
+
+
+## Finger Rush — Skate & Smash
+
+A browser-playable, mobile-friendly arcade prototype inspired by the supplied gameplay reference. It includes a perspective skate track, first-person hand/skateboard styling, collectible rings and tokens, barriers, ramps, combo scoring, FEVER bursts, multiple color themes, and keyboard/touch controls.
+
+Open the game: [finger-rush/index.html](finger-rush/index.html)
+
+To publish it with GitHub Pages, set the Pages source to the `main` branch and the `/ (root)` folder, or move/copy this HTML to the repository root.
