@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Finger Rush</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d19;font-family:Tahoma,Arial;color:#fff;touch-action:none}canvas{display:block;width:100vw;height:100vh}#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 5px #111}#top{display:flex;justify-content:space-between;padding:14px 16px;font-weight:bold;font-size:clamp(13px,2.4vw,20px)}.pill{background:#101b30cc;border:1px solid #ffffff35;border-radius:12px;padding:8px 12px}#hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#101b30bb;border-radius:20px;padding:9px 16px;font-size:13px}#start{position:fixed;inset:0;background:#07101dcc;display:grid;place-items:center;text-align:center}#card{max-width:440px;margin:20px;padding:28px;background:linear-gradient(145deg,#172b4d,#101323);border:1px solid #ffffff44;border-radius:24px;box-shadow:0 20px 70px #000}h1{font-size:clamp(28px,7vw,48px);margin:0 0 12px;color:#ffe36a}button{border:0;border-radius:14px;background:linear-gradient(90deg,#ff9b27,#ffe45b);font-weight:900;font-size:19px;padding:14px 34px;color:#251500}small{color:#c6d3e8;line-height:2}
+</style></head><body>
+<canvas id="game"></canvas><div id="hud"><div id="top"><div class="pill">امتیاز: <span id="score">0</span></div><div class="pill">مرحله: <span id="level">1</span></div><div class="pill">FEVER <span id="fever">0%</span></div></div><div id="hint">حرکت: ← → یا A / D | ضربه: لمس صفحه</div></div>
+<div id="start"><div id="card"><h1>FINGER RUSH</h1><p>روی مسیر حرکت کن، هدف‌ها را با انگشت بزن و از موانع عبور کن.</p><small>با کلیدهای جهت‌دار یا کشیدن انگشت حرکت کن.<br>با لمس یا کلیک ضربه بزن. حالت ویژه در مرحله ۵ باز می‌شود.</small><br><br><button id="play">شروع بازی</button></div></div>
+<script>
+(()=>{const c=document.getElementById('game'),ctx=c.getContext('2d');let W,H,dpr,run=false,last=0,score=0,level=1,fever=0,lane=0,items=[],parts=[],t=0,hit=0,shake=0,unlocked=false;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function poly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+function road(){let horizon=H*.18, cx=W*.5, bottom=H*1.12, halfTop=W*.035,halfBot=W*.43;
+let leftTop=cx-halfTop,rightTop=cx+halfTop,leftBot=cx-halfBot,rightBot=cx+halfBot;
+let bright=level>=4;poly([[leftTop,horizon],[rightTop,horizon],[rightBot,bottom],[leftBot,bottom]],bright?'#f7f1ce':'#343b4a');
+poly([[leftTop-14,horizon],[leftTop,horizon],[leftBot,bottom],[leftBot-20,bottom]],bright?'#18c6c1':'#202b39');
+poly([[rightTop,horizon],[rightTop+14,horizon],[rightBot+20,bottom],[rightBot,bottom]],bright?'#ff9b35':'#202b39');
+for(let i=0;i<3;i++){let y=horizon+((t*0.42+i*.34)%1)*(H-horizon);let p=(y-horizon)/(H-horizon),x1=cx-(halfTop+(halfBot-halfTop)*p),x2=cx+(halfTop+(halfBot-halfTop)*p);ctx.strokeStyle=bright?'#f6a52d':'#8995a8';ctx.lineWidth=1+4*p;ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke()}
+for(let i=0;i<2;i++){let x=cx+(i?1:-1)*(halfTop+(halfBot-halfTop)*.5);ctx.strokeStyle=bright?'#15a8d1':'#657184';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx+(i?1:-1)*halfTop,horizon);ctx.lineTo(x,bottom);ctx.stroke()}
+if(!bright){for(let i=0;i<18;i++){let p=((i/18+t*.16)%1),y=horizon+p*(H-horizon),x=cx-halfTop-(halfBot-halfTop)*p-18*p;ctx.fillStyle='#b8c5d5';ctx.fillRect(x,y,5*p,18*p)}}else{for(let i=0;i<24;i++){let p=((i/24+t*.2)%1),y=horizon+p*(H-horizon),x=cx-(halfTop+(halfBot-halfTop)*p);ctx.fillStyle=['#ff5555','#f5d33e','#23c6c1','#428cff'][i%4];ctx.fillRect(x-9*p,y,18*p,5*p)}}
+}
+function hand(){let x=W*.5+lane*W*.19+W*.19,y=H*.77+Math.sin(t*5)*5;ctx.save();ctx.translate(x,y);ctx.rotate(-.16);
+ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#a95e38';ctx.lineWidth=Math.max(22,W*.045);ctx.beginPath();ctx.moveTo(90,180);ctx.quadraticCurveTo(35,110,5,45);ctx.stroke();ctx.strokeStyle='#e7a477';ctx.lineWidth=Math.max(19,W*.04);ctx.beginPath();ctx.moveTo(90,180);ctx.quadraticCurveTo(35,110,5,45);ctx.stroke();
+ctx.fillStyle='#e9aa7d';ctx.beginPath();ctx.ellipse(0,35,25,39,-.25,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#c47c55';ctx.lineWidth=3;ctx.stroke();
+ctx.strokeStyle='#e9aa7d';ctx.lineWidth=15;ctx.beginPath();ctx.moveTo(-12,10);ctx.quadraticCurveTo(-40,-20,-52,-2);ctx.stroke();ctx.restore()}
+function spawn(){let type=Math.random()<.66?'target':'block';items.push({type,lane:Math.floor(Math.random()*3)-1,z:0,spin:Math.random()*6})}
+function drawItem(o){let p=o.z, y=H*.2+p*H*.72, x=W*.5+o.lane*(W*.08+p*W*.28),s=8+p*38;ctx.save();ctx.translate(x,y);ctx.scale(s/40,s/40);if(o.type==='target'){ctx.fillStyle='#f8d45c';ctx.beginPath();ctx.ellipse(0,0,38,19,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d38b25';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#eaa13b';ctx.beginPath();ctx.ellipse(0,0,12,7,0,0,Math.PI*2);ctx.fill()}else{ctx.fillStyle='#303c52';ctx.fillRect(-28,-20,56,40);ctx.strokeStyle='#ffba48';ctx.lineWidth=5;ctx.strokeRect(-28,-20,56,40)}ctx.restore()}
+function burst(x,y){for(let i=0;i<12;i++)parts.push({x,y,vx:(Math.random()-.5)*8,vy:(Math.random()-.8)*8,life:1})}
+function draw(){ctx.save();if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85}let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,level>=4?'#263c68':'#111d32');g.addColorStop(1,level>=4?'#e1a34b':'#30394a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+for(let i=0;i<30;i++){let x=(i*97)%W,y=(i*53+t*8)%H;ctx.fillStyle='#ffffff22';ctx.fillRect(x,y,2,2)}
+road();items.sort((a,b)=>a.z-b.z).forEach(drawItem);hand();
+parts.forEach(p=>{ctx.fillStyle='#ffe36a';ctx.globalAlpha=p.life;ctx.fillRect(p.x,p.y,5,5);ctx.globalAlpha=1});ctx.restore()}
+function update(dt){t+=dt*60;if(Math.random()<dt*.75)spawn();let speed=.16+level*.012;items.forEach(o=>o.z+=dt*speed);items=items.filter(o=>{if(o.z>.91){if(o.lane===lane){if(o.type==='target'){score+=10;fever=clamp(fever+8,0,100);burst(W*.5+o.lane*W*.25,H*.8)}else{score=Math.max(0,score-5);fever=0;shake=12}}return false}return true});parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.2;p.life-=dt*1.8});parts=parts.filter(p=>p.life>0);if(score>=level*100){level++;if(level>=5)unlocked=true}document.getElementById('score').textContent=score;document.getElementById('level').textContent=level;document.getElementById('fever').textContent=unlocked?'FINGER GUN':fever+'%'}
+function loop(now){if(!run)return;let dt=Math.min((now-last)/1000,.04);last=now;update(dt);draw();requestAnimationFrame(loop)}
+function start(){score=0;level=1;fever=0;lane=0;items=[];parts=[];t=0;run=true;document.getElementById('start').style.display='none';last=performance.now();requestAnimationFrame(loop)}
+document.getElementById('play').onclick=start;
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')lane=clamp(lane-1,-1,1);if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')lane=clamp(lane+1,-1,1);if(e.code==='Space'&&run){hit++;burst(W*.68,H*.75)}});
+let sx=null; c.addEventListener('pointerdown',e=>{sx=e.clientX;if(run){hit++;burst(e.clientX,e.clientY);if(unlocked)fever=100}});c.addEventListener('pointerup',e=>{if(sx!==null){let dx=e.clientX-sx;if(Math.abs(dx)>25)lane=clamp(lane+(dx>0?1:-1),-1,1);sx=null}});
+draw();
+})();
+</script></body></html>
